@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CHANNELS, HOOK_TEMPLATES, STAGES, channelBanner, sectionKindLabel } from '../content';
 import {
   MIDROLL_SECONDS,
@@ -14,6 +15,7 @@ import {
 } from '../lib/script';
 import { useStudio } from '../store';
 import type { Project, ScriptSection, Stage } from '../types';
+import { AiAssistant } from './AiAssistant';
 import { TitleLab } from './TitleLab';
 
 export function Studio({ project }: { project: Project }) {
@@ -34,6 +36,7 @@ export function Studio({ project }: { project: Project }) {
   const channelName = channel?.name ?? CHANNELS[project.channelId].defaultName;
   const banner = channelBanner(project.channelId, project.madeForKids);
   const done = project.checklist.filter((item) => item.done).length;
+  const [aiOpen, setAiOpen] = useState(false);
 
   return (
     <div data-testid="script-studio" className="flex h-full min-h-0 flex-col">
@@ -86,6 +89,15 @@ export function Studio({ project }: { project: Project }) {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            className="btn btn-sm btn-primary"
+            data-testid="ai-assistant-button"
+            aria-expanded={aiOpen}
+            onClick={() => setAiOpen((open) => !open)}
+          >
+            AI Assistant
+          </button>
+          <button
+            type="button"
             className="btn btn-sm"
             data-testid="copy-voiceover"
             onClick={() => {
@@ -110,7 +122,7 @@ export function Studio({ project }: { project: Project }) {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-primary"
+            className="btn btn-sm"
             data-testid="download-markdown"
             onClick={() => {
               downloadText(
@@ -128,7 +140,7 @@ export function Studio({ project }: { project: Project }) {
           </button>
         </div>
       </header>
-      <div className="grid min-h-0 flex-1 xl:grid-cols-[minmax(0,1fr)_34rem] xl:overflow-hidden">
+      <div className={`grid min-h-0 flex-1 xl:overflow-hidden ${aiOpen ? 'xl:grid-cols-[minmax(0,1fr)_26rem]' : 'xl:grid-cols-[minmax(0,1fr)_34rem]'}`}>
         <div className="space-y-4 overflow-y-auto px-4 py-4 md:px-6">
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3">
             <p className="text-sm font-semibold">{banner.title}</p>
@@ -177,6 +189,9 @@ export function Studio({ project }: { project: Project }) {
             />
           </label>
         </div>
+        {aiOpen ? (
+          <AiAssistant project={project} onClose={() => setAiOpen(false)} />
+        ) : (
         <aside className="space-y-6 overflow-y-auto border-[var(--line)] px-4 py-4 md:px-5 xl:border-l">
           <TitleLab project={project} />
           <section data-testid="checklist">
@@ -207,6 +222,7 @@ export function Studio({ project }: { project: Project }) {
             </ul>
           </section>
         </aside>
+        )}
       </div>
     </div>
   );

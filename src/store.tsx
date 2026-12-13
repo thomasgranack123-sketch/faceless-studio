@@ -69,6 +69,7 @@ interface StudioApi {
   removeVariant: (projectId: string, variantId: string) => void;
   setWinner: (projectId: string, variantId: string) => void;
   toggleCheck: (projectId: string, itemId: string) => void;
+  replaceProject: (next: Project) => void;
   notify: (message: string) => void;
   exportJson: () => void;
   importJsonText: (text: string) => void;
@@ -174,6 +175,17 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       ...current,
       videos: current.videos.map((project) =>
         project.id === id ? { ...recipe(project), updatedAt: new Date().toISOString() } : project,
+      ),
+    }));
+  }, []);
+
+  const replaceProject = useCallback((next: Project) => {
+    setData((current) => ({
+      ...current,
+      videos: current.videos.map((project) =>
+        project.id === next.id
+          ? { ...next, id: project.id, channelId: project.channelId, updatedAt: new Date().toISOString() }
+          : project,
       ),
     }));
   }, []);
@@ -530,6 +542,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       removeVariant,
       setWinner,
       toggleCheck,
+      replaceProject,
       notify: pushToast,
       exportJson,
       importJsonText,
@@ -566,6 +579,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       removeVariant,
       setWinner,
       toggleCheck,
+      replaceProject,
       pushToast,
       exportJson,
       importJsonText,

@@ -1,4 +1,4 @@
-const CACHE = 'faceless-studio-v1';
+const CACHE = 'faceless-studio-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response.ok && url.pathname !== '/sw.js') {
+        if (response.ok && !url.pathname.endsWith('/sw.js')) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy));
         }

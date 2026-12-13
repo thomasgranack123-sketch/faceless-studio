@@ -146,7 +146,9 @@ export function Sidebar() {
         <button type="button" data-testid="reset-data" className="btn btn-ghost btn-danger w-full" onClick={() => openDialog({ type: 'reset' })}>
           Reset sample data
         </button>
-        <p className="px-1 text-[11px] leading-relaxed text-[var(--muted)]">Saved in this browser. Nothing is uploaded.</p>
+        <p className="px-1 text-[11px] leading-relaxed text-[var(--muted)]">
+          Projects stay on this device. Come back to this same address and they are still here. Nothing is uploaded.
+        </p>
       </div>
     </aside>
   );

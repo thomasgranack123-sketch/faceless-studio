@@ -17,6 +17,7 @@ import { useStudio } from '../store';
 import type { Project, ScriptSection, Stage } from '../types';
 import { AiAssistant } from './AiAssistant';
 import { TitleLab } from './TitleLab';
+import { VideoCreator } from './VideoCreator';
 
 export function Studio({ project }: { project: Project }) {
   const {
@@ -37,6 +38,7 @@ export function Studio({ project }: { project: Project }) {
   const banner = channelBanner(project.channelId, project.madeForKids);
   const done = project.checklist.filter((item) => item.done).length;
   const [aiOpen, setAiOpen] = useState(false);
+  const [workspace, setWorkspace] = useState<'script' | 'video'>('script');
 
   return (
     <div data-testid="script-studio" className="flex h-full min-h-0 flex-col">
@@ -59,6 +61,29 @@ export function Studio({ project }: { project: Project }) {
             placeholder="Logline"
             onChange={(event) => updateProject(project.id, { logline: event.target.value })}
           />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={workspace === 'script' ? 'btn btn-sm btn-primary' : 'btn btn-sm'}
+              data-testid="tab-script"
+              aria-pressed={workspace === 'script'}
+              onClick={() => setWorkspace('script')}
+            >
+              Script Studio
+            </button>
+            <button
+              type="button"
+              className={workspace === 'video' ? 'btn btn-sm btn-primary' : 'btn btn-sm'}
+              data-testid="tab-video"
+              aria-pressed={workspace === 'video'}
+              onClick={() => {
+                setWorkspace('video');
+                setAiOpen(false);
+              }}
+            >
+              Video Creator
+            </button>
+          </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="kicker" style={{ color: CHANNELS[project.channelId].accent }}>
               {channelName}
@@ -140,6 +165,9 @@ export function Studio({ project }: { project: Project }) {
           </button>
         </div>
       </header>
+      {workspace === 'video' ? (
+        <VideoCreator project={project} />
+      ) : (
       <div className={`grid min-h-0 flex-1 xl:overflow-hidden ${aiOpen ? 'xl:grid-cols-[minmax(0,1fr)_26rem]' : 'xl:grid-cols-[minmax(0,1fr)_34rem]'}`}>
         <div className="space-y-4 overflow-y-auto px-4 py-4 md:px-6">
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3">
@@ -224,6 +252,7 @@ export function Studio({ project }: { project: Project }) {
         </aside>
         )}
       </div>
+      )}
     </div>
   );
 }
